@@ -72,7 +72,10 @@ async function leaveRoom() {
 
 $("createBtn").addEventListener("click", async () => {
   try { const code = code6(); await enterRoom(code, true); toast("Room berhasil dibuat!"); }
-  catch (e) { toast(e.message || "Gagal membuat room."); }
+  catch (e) {
+  console.error(e);
+  toast(e.code + " | " + e.message);
+  }
 });
 $("showJoinBtn").addEventListener("click", () => { $("roomCode").focus(); $("joinArea").scrollIntoView({behavior:"smooth",block:"center"}); });
 $("joinBtn").addEventListener("click", async () => {
