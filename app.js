@@ -22,41 +22,96 @@ function safeName() {
   const name = $("playerName").value.trim().replace(/[<>]/g, "").slice(0,18);
   return name || "Pemain";
 }
-function renderRoom(room) {
-  if (!room) { toast("Room sudah tidak tersedia."); leaveLocal(); return; }
-  $("lobby").classList.remove("hidden");
-  $("lobbyCode").textContent = activeCode;
-  const players = Object.values(room.players || {});
-  $("playerCount").textContent = `${players.length}/10`;
-  $("lobbyStatus").textContent = room.status === "waiting" ? "Menunggu pemain bergabung..." : "Pertandingan sedang berlangsung.";
-  $("playersList").innerHTML = "";
-  players.forEach(p => {
-    const li = document.createElement("li"); li.textContent = `${p.name || "Pemain"}${p.uid === room.hostUid ? " · HOST" : ""}`;
-    $("playersList").appendChild(li);
-  });
-}
+
 async function enterRoom(code, isHost) {
-  if (!user) throw new Error("Autentikasi belum siap. Muat ulang halaman.");
+  if (!user) {
+    throw new Error("Autentikasi belum siap. Muat ulang halaman.");
+  }
+
   const roomRef = ref(db, `rooms/${code}`);
   const playerRef = ref(db, `rooms/${code}/players/${user.uid}`);
-  if (isHost) {
-    const initial = { hostUid:user.uid, status:"waiting", createdAt:Date.now(), players:{} };
-    initial.players[user.uid] = { name:safeName(), uid:user.uid, joinedAt:Date.now() };
-    const result = await runTransaction(roomRef, current => current === null ? initial : undefined);
-    if (!result.committed) throw new Error("Kode room bentrok. Coba buat room lagi.");
-  } else {
-    const snap = await get(roomRef);
-    if (!snap.exists()) throw new Error("Room tidak ditemukan. Periksa kode.");
-    const room = snap.val();
-    if (room.status !== "waiting") throw new Error("Room sudah dimulai.");
-    const players = room.players || {};
-    if (Object.keys(players).length >= 10) throw new Error("Room sudah penuh (maksimal 10 pemain).");
-    await set(playerRef, { name:safeName(), uid:user.uid, joinedAt:Date.now() });
+
+  try {
+    if (isHost) {
+      const initial = {
+        hostUid: user.uid,
+        status: "waiting",
+        createdAt: Date.now(),
+        players: {
+          [user.uid]: {
+            name: safeName(),
+            uid: user.uid,
+            joinedAt: Date.now()
+          }
+        }
+      };
+
+      const result = await runTransaction(
+        roomRef,
+        current => current === null ? initial : undefined
+      );
+
+      if (!result.committed) {
+        throw new Error("Kode room bentrok. Coba buat room lagi.");
+      }
+    } else {
+      const snap = await get(roomRef);
+
+      if (!snap.exists()) {
+        throw new Error("Room tidak ditemukan. Periksa kode.");
+      }
+
+      const room = snap.val();
+
+      if (room.status !== "waiting") {
+        throw new Error("Room sudah dimulai.");
+      }
+
+      const players = room.players || {};
+
+      if (Object.keys(players).length >= 10) {
+        throw new Error("Room sudah penuh (maksimal 10 pemain).");
+      }
+
+      await set(playerRef, {
+        name: safeName(),
+        uid: user.uid,
+        joinedAt: Date.now()
+      });
+    }
+
+    // Tes izin membaca room
+    const check = await get(roomRef);
+
+    if (!check.exists()) {
+      throw new Error("Room berhasil dibuat tetapi tidak bisa dibaca.");
+    }
+
+    activeCode = code;
+
+    if (stopRoomListener) {
+      stopRoomListener();
+    }
+
+    stopRoomListener = onValue(
+      roomRef,
+      snap => renderRoom(snap.val()),
+      error => {
+        console.error("ROOM LISTENER ERROR:", error);
+        toast("Listener gagal: " + error.message);
+      }
+    );
+
+    $("lobby").classList.remove("hidden");
+    $("lobby").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    console.error("ENTER ROOM ERROR:", error);
+    throw error;
   }
-  activeCode = code;
-  if (stopRoomListener) stopRoomListener();
-  stopRoomListener = onValue(roomRef, snap => renderRoom(snap.val()));
-  $("lobby").scrollIntoView({behavior:"smooth", block:"start"});
 }
 function leaveLocal() {
   if (stopRoomListener) stopRoomListener();
