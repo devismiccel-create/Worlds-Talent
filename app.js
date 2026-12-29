@@ -54,7 +54,6 @@ async function enterRoom(code, isHost) {
     await set(playerRef, { name:safeName(), uid:user.uid, joinedAt:Date.now() });
   }
   activeCode = code;
-  await onDisconnect(playerRef).remove();
   if (stopRoomListener) stopRoomListener();
   stopRoomListener = onValue(roomRef, snap => renderRoom(snap.val()));
   $("lobby").scrollIntoView({behavior:"smooth", block:"start"});
