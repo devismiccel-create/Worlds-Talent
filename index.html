@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1425">
+  <title>Worlds Talent — Global Knowledge Competition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">W</span><span>WORLDS <b>TALENT</b><small>GLOBAL KNOWLEDGE COMPETITION</small></span></a>
+      <span class="online-pill"><i></i> ONLINE ARENA</span>
+    </header>
+    <main>
+      <section class="hero panel">
+        <div class="eyebrow">THE WORLD IS YOUR STAGE</div>
+        <h1>How much do<br><em>you really know?</em></h1>
+        <p>Challenge your knowledge. Compete with friends. Claim the crown.</p>
+        <div class="hero-actions">
+          <button class="btn btn-gold" id="createBtn">CREATE ROOM <span>↗</span></button>
+          <button class="btn btn-outline" id="showJoinBtn">JOIN ROOM</button>
+        </div>
+        <div class="hero-foot"><span>2–10 PLAYERS</span><span>20 QUESTIONS</span><span>REAL-TIME LOBBY</span></div>
+      </section>
+      <section class="content-grid">
+        <div class="panel section-panel">
+          <div class="section-heading"><div><div class="eyebrow">QUICK ACCESS</div><h2>Enter the arena</h2></div><span class="step-number">01</span></div>
+          <div id="joinArea" class="join-area">
+            <label for="playerName">NAMA PEMAIN</label>
+            <input id="playerName" maxlength="18" placeholder="Nama kamu" autocomplete="nickname">
+            <label for="roomCode" style="margin-top:14px">ROOM CODE</label>
+            <div class="join-row"><input id="roomCode" maxlength="6" placeholder="e.g. A7K2Q9" autocomplete="off"><button class="btn btn-gold" id="joinBtn">JOIN</button></div>
+            <p class="helper">Masukkan kode yang diberikan oleh host room.</p>
+          </div>
+          <div class="divider"></div>
+          <div class="mini-stats"><div><strong>08</strong><span>TOPIC AREAS</span></div><div><strong>20</strong><span>QUESTIONS</span></div><div><strong>15s</strong><span>PER QUESTION</span></div></div>
+        </div>
+        <div class="panel section-panel">
+          <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR FIELD</div><h2>Knowledge topics</h2></div><span class="step-number">02</span></div>
+          <div class="topics"><span>✦ Science</span><span>⌖ Geography</span><span>◷ History</span><span>∑ Mathematics</span><span>♧ Nature</span><span>⌘ Technology</span><span>✧ Astronomy</span><span>◎ Culture</span></div>
+          <p class="helper">Host dapat membuat room dan mengundang hingga 9 pemain lainnya.</p>
+        </div>
+      </section>
+      <section class="panel lobby hidden" id="lobby">
+        <div class="section-heading"><div><div class="eyebrow">LIVE LOBBY</div><h2>Room <span id="lobbyCode"></span></h2></div><span class="step-number" id="playerCount">1/10</span></div>
+        <p class="helper" id="lobbyStatus">Menunggu pemain bergabung...</p>
+        <ul id="playersList" class="players"></ul>
+        <div class="hero-actions"><button class="btn btn-outline" id="copyCode">COPY CODE</button><button class="btn btn-gold" id="leaveBtn">LEAVE ROOM</button></div>
+        <p class="helper">Lobby online sudah tersambung. Mulai pertandingan dan validasi skor server akan dibuat pada tahap berikutnya.</p>
+      </section>
+      <section class="notice"><b>Firebase-connected prototype</b> — room dan daftar pemain disimpan di Realtime Database. Sistem kuis/penilaian belum diaktifkan.</section>
+    </main>
+    <footer>© 2026 WORLDS TALENT <span>KNOWLEDGE HAS NO BOUNDARIES</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body></html>

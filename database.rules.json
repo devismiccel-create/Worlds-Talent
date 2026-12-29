@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid && newData.child('status').val() === 'waiting' && newData.child('players').hasChild(auth.uid)",
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($roomCode).child('status').val() === 'waiting' && ((!data.exists() && root.child('rooms').child($roomCode).child('players').numChildren() < 10) || !newData.exists())",
+            ".validate": "!newData.exists() || (newData.hasChildren(['uid','name','joinedAt']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 18)"
+          }
+        }
+      }
+    }
+  }
+}
